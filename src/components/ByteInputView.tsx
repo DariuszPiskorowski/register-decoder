@@ -1,6 +1,7 @@
 import { REGISTERS } from "@/data/registerData";
 import type { RegisterState } from "@/hooks/useRegisterState";
 import { motion } from "framer-motion";
+import { AdcMeasurementsView } from "@/components/AdcMeasurementsView";
 
 interface ByteInputViewProps {
   state: RegisterState;
@@ -98,6 +99,8 @@ export function ByteInputView({ state }: ByteInputViewProps) {
           </tbody>
         </table>
       </div>
+
+      <AdcMeasurementsView state={state} />
 
       <div className="rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
         <strong>Quick rule:</strong> If GUI shows Low=AA, Mid=BB, High=CC, the Combined HEX becomes CCBBAA.

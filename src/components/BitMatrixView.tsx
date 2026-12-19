@@ -1,6 +1,7 @@
 import { REGISTERS } from "@/data/registerData";
 import type { RegisterState } from "@/hooks/useRegisterState";
 import { motion } from "framer-motion";
+import { AdcMeasurementsView } from "@/components/AdcMeasurementsView";
 
 interface BitMatrixViewProps {
   state: RegisterState;
@@ -13,6 +14,8 @@ export function BitMatrixView({ state }: BitMatrixViewProps) {
         <p>Enter bytes on the Byte Input tab. This page displays the combined HEX automatically.</p>
         <p>GUI mapping: 0x30 byte 0 = GSB; then 3 bytes per SR; 0x30 bytes 42..44 = Configuration Register.</p>
       </div>
+
+      <AdcMeasurementsView state={state} />
 
       {REGISTERS.map((reg, regIdx) => {
         const combinedVal = state.getCombinedValue(reg.key);

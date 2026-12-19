@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { Download } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { AdcMeasurementsView } from "@/components/AdcMeasurementsView";
+import { getAdcMeasurements } from "@/lib/adcMeasurements";
 
 interface DecodedTableViewProps {
   state: RegisterState;
@@ -44,8 +46,21 @@ export function DecodedTableView({ state }: DecodedTableViewProps) {
     doc.setFontSize(8);
     doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 20);
 
+    doc.text("T [C] = 350 - 0.488 x ADC code; V = ADC code x 22 / 1023", 14, 24);
     autoTable(doc, {
-      startY: 24,
+      startY: 28,
+      head: [["Field", "Register", "Bits", "ADC HEX", "ADC decimal", "Converted value"]],
+      body: getAdcMeasurements(state).map((row) => [
+        row.name, row.register, `${row.shift + 9}..${row.shift}`, row.code === null ? "-" : row.hex,
+        row.code === null ? "-" : String(row.code), row.code === null ? "-" : row.displayValue.replace("°C", "C"),
+      ]),
+      styles: { fontSize: 8, cellPadding: 1.5, font: "courier" },
+      headStyles: { fillColor: [37, 99, 235], textColor: 255 },
+    });
+    const measurementsEndY = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+
+    autoTable(doc, {
+      startY: measurementsEndY + 8,
       head: [["Register", "Datasheet", "GUI", "Bit #", "Input HEX", "Bit name", "State", "Description"]],
       body: rows.map((r) => [r.register, r.datasheet, r.gui, String(r.bit), r.inputHex, r.bitName, String(r.bitState), r.description]),
       styles: { fontSize: 7, cellPadding: 1.5, font: "courier" },
@@ -78,6 +93,7 @@ export function DecodedTableView({ state }: DecodedTableViewProps) {
           Export PDF
         </button>
       </div>
+      <AdcMeasurementsView state={state} />
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
